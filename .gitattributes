@@ -1,0 +1,6 @@
+# Sorvégek egységesítése: a Git maga intézi, hogy Windowson és Linuxon is jó legyen a fájl.
+* text=auto
+*.java text
+*.md text
+*.xml text
+*.svg text

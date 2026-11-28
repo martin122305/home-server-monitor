@@ -12,30 +12,39 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Application service coordinating monitored devices, health check cycles,
- * sorting/filtering operations, and {@link Observer} notifications.
+ * A program "agya": ez tartja nyilván az eszközöket és a megfigyelőket, ez futtatja az ellenőrzést,
+ * rendez, szűr és keres. Itt NINCS kiírás és NINCS fájlkezelés, csak az üzleti logika,
+ * ezért könnyű tesztelni.
+ *
+ * Az Observer minta "Subject" (téma) szerepét tölti be: az ellenőrzés után értesíti a megfigyelőket.
  */
 public class MonitoringService {
+
+    // Az eszközök listája. A List<MonitoredDevice> generikus: bármilyen leszármazott belefér (Ping, Http).
     private final List<MonitoredDevice> devices = new ArrayList<>();
     private final List<Observer> observers = new ArrayList<>();
 
+    /** Új eszköz felvétele. Ha már van ilyen azonosító (kis/nagybetűtől függetlenül), hibát dob. */
     public void addDevice(MonitoredDevice device) throws InvalidDeviceConfigException {
-        Objects.requireNonNull(device, "Device cannot be null");
-        boolean idExists = devices.stream()
+        Objects.requireNonNull(device, "Az eszköz nem lehet null");
+        boolean idAlreadyExists = devices.stream()
                 .anyMatch(existing -> existing.getId().equalsIgnoreCase(device.getId()));
-        if (idExists) {
+        if (idAlreadyExists) {
             throw new InvalidDeviceConfigException("Már létezik eszköz ezzel az azonosítóval: " + device.getId());
         }
         devices.add(device);
     }
 
+    /** Törlés azonosító alapján. Igazat ad vissza, ha talált és törölt valamit. */
     public boolean removeDeviceById(String id) {
         if (id == null || id.isBlank()) {
             return false;
         }
+        // removeIf: kitörli az összes olyat, amire a feltétel igaz (a "->" egy lambda, egy rövid névtelen függvény).
         return devices.removeIf(device -> device.getId().equalsIgnoreCase(id.trim()));
     }
 
+    /** Azonosító alapján keres. Optional = "lehet, hogy van eredmény, lehet, hogy nincs" (null helyett). */
     public Optional<MonitoredDevice> findById(String id) {
         if (id == null || id.isBlank()) {
             return Optional.empty();
@@ -45,17 +54,20 @@ public class MonitoringService {
                 .findFirst();
     }
 
+    /** Másolatot ad vissza, így kívülről nem lehet elrontani a belső listát. */
     public List<MonitoredDevice> getDevices() {
         return List.copyOf(devices);
     }
 
+    /** Csak azokat adja vissza, amelyek a megadott állapotban vannak. */
     public List<MonitoredDevice> filterByStatus(Status status) {
-        Objects.requireNonNull(status, "Status cannot be null");
+        Objects.requireNonNull(status, "Az állapot nem lehet null");
         return devices.stream()
                 .filter(device -> device.getStatus() == status)
                 .toList();
     }
 
+    /** Szabad szavas keresés a névben, az IP-ben és az azonosítóban (kis/nagybetű nem számít). */
     public List<MonitoredDevice> searchByQuery(String query) {
         if (query == null || query.isBlank()) {
             return getDevices();
@@ -68,15 +80,17 @@ public class MonitoringService {
                 .toList();
     }
 
+    /** Feliratkozás: ettől kezdve a megfigyelő értesítést kap minden ellenőrzés után. */
     public void addObserver(Observer observer) {
-        Objects.requireNonNull(observer, "Observer cannot be null");
+        Objects.requireNonNull(observer, "A megfigyelő nem lehet null");
         observers.add(observer);
     }
 
+    /** Végigmegy az összes eszközön, ellenőrzi őket, és szól a megfigyelőknek. */
     public void runMonitoringCycle() {
         for (MonitoredDevice device : devices) {
-            Status previous = device.getStatus();
-            device.checkHealth();
+            Status previous = device.getStatus();   // eltesszük a régi állapotot
+            device.checkHealth();                   // itt dől el, melyik típus mit csinál (polimorfizmus)
             notifyObservers(device, previous);
         }
     }
@@ -87,11 +101,13 @@ public class MonitoringService {
         }
     }
 
+    /** Válaszidő szerint rendez, a MonitoredDevice.compareTo szabálya alapján. */
     public void sortByResponseTime() {
         Collections.sort(devices);
     }
 
+    /** Név szerint rendez ABC-sorrendben. A Comparator egy külön rendezési szabály. */
     public void sortByName() {
-        devices.sort(Comparator.comparing(d -> d.getName().toLowerCase()));
+        devices.sort(Comparator.comparing(device -> device.getName().toLowerCase()));
     }
 }
