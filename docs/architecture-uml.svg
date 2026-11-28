@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="680" viewBox="0 0 1080 680" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="inherit" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <polygon points="0,1 11,6 0,11" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="agg" viewBox="0 0 16 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <polygon points="0,5 7,1 14,5 7,9" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="680" fill="#f8fafc"/>
+  <text x="540" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Home Server Monitoring &amp; Alert System - UML Class Diagram</text>
+
+  <!-- MonitoredDevice -->
+  <g transform="translate(30,55)">
+    <rect width="270" height="205" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="270" height="38" rx="4" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="135" y="15" text-anchor="middle" font-style="italic" font-size="11" fill="#475569">&lt;&lt;abstract&gt;&gt;</text>
+    <text x="135" y="31" text-anchor="middle" font-weight="bold" font-style="italic" fill="#0f172a">MonitoredDevice</text>
+    <line x1="0" y1="115" x2="270" y2="115" stroke="#64748b"/>
+    <text x="10" y="54">- id: String</text>
+    <text x="10" y="70">- name: String</text>
+    <text x="10" y="86">- ipAddress: String</text>
+    <text x="10" y="102">- status: Status / - responseTimeMs: long</text>
+    <text x="10" y="133" font-style="italic">+ checkHealth(): boolean</text>
+    <text x="10" y="149">+ compareTo(MonitoredDevice): int</text>
+    <text x="10" y="165">+ getId() / getName() / getIpAddress()</text>
+    <text x="10" y="181">+ getStatus() / getResponseTimeMs()</text>
+    <text x="10" y="197"># setStatus(Status) / # setResponseTimeMs(long)</text>
+  </g>
+
+  <!-- Status enum -->
+  <g transform="translate(30,305)">
+    <rect width="145" height="125" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="145" height="36" rx="4" fill="#fef3c7" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="72" y="15" text-anchor="middle" font-size="11" fill="#92400e">&lt;&lt;enumeration&gt;&gt;</text>
+    <text x="72" y="30" text-anchor="middle" font-weight="bold" fill="#0f172a">Status</text>
+    <text x="12" y="56">ONLINE</text>
+    <text x="12" y="74">OFFLINE</text>
+    <text x="12" y="92">WARNING</text>
+    <text x="12" y="110">UNKNOWN</text>
+  </g>
+
+  <!-- PingDevice -->
+  <g transform="translate(30,480)">
+    <rect width="220" height="105" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="220" height="28" rx="4" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="110" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">PingDevice</text>
+    <line x1="0" y1="56" x2="220" y2="56" stroke="#64748b"/>
+    <text x="10" y="46">- random: Random</text>
+    <text x="10" y="75">+ PingDevice(id, name, ip)</text>
+    <text x="10" y="93">+ checkHealth(): boolean</text>
+  </g>
+
+  <!-- HttpServiceDevice -->
+  <g transform="translate(275,480)">
+    <rect width="255" height="135" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="255" height="28" rx="4" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="127" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">HttpServiceDevice</text>
+    <line x1="0" y1="74" x2="255" y2="74" stroke="#64748b"/>
+    <text x="10" y="46">- port: int / - endpoint: String</text>
+    <text x="10" y="64">- random: Random</text>
+    <text x="10" y="93">+ HttpServiceDevice(id, name, ip, port, ep)</text>
+    <text x="10" y="110">+ getPort(): int / + getEndpoint(): String</text>
+    <text x="10" y="127">+ checkHealth(): boolean</text>
+  </g>
+
+  <!-- MonitoringService -->
+  <g transform="translate(390,55)">
+    <rect width="285" height="195" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="285" height="28" rx="4" fill="#dcfce7" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="142" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">MonitoringService</text>
+    <line x1="0" y1="68" x2="285" y2="68" stroke="#64748b"/>
+    <text x="10" y="46">- devices: List&lt;MonitoredDevice&gt;</text>
+    <text x="10" y="62">- observers: List&lt;Observer&gt;</text>
+    <text x="10" y="86">+ addDevice(MonitoredDevice): void</text>
+    <text x="10" y="103">+ removeDeviceById(String): boolean</text>
+    <text x="10" y="120">+ addObserver(Observer): void</text>
+    <text x="10" y="137">+ runMonitoringCycle(): void</text>
+    <text x="10" y="154">+ sortByResponseTime() / sortByName()</text>
+    <text x="10" y="171">+ filterByStatus(Status): List&lt;MonitoredDevice&gt;</text>
+    <text x="10" y="187">+ searchByQuery(String): List&lt;MonitoredDevice&gt;</text>
+  </g>
+
+  <!-- Observer -->
+  <g transform="translate(760,55)">
+    <rect width="290" height="80" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="290" height="36" rx="4" fill="#fae8ff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="145" y="15" text-anchor="middle" font-size="11" fill="#6b21a8">&lt;&lt;interface&gt;&gt;</text>
+    <text x="145" y="30" text-anchor="middle" font-weight="bold" fill="#0f172a">Observer</text>
+    <text x="10" y="60">+ onStatusChanged(device, previous): void</text>
+  </g>
+
+  <!-- ConsoleAlertObserver -->
+  <g transform="translate(760,180)">
+    <rect width="290" height="70" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="290" height="28" rx="4" fill="#f3e8ff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="145" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">ConsoleAlertObserver</text>
+    <text x="10" y="52">+ onStatusChanged(device, previous): void</text>
+  </g>
+
+  <!-- ConsoleMenu -->
+  <g transform="translate(405,305)">
+    <rect width="270" height="125" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="270" height="28" rx="4" fill="#ffedd5" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="135" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">ConsoleMenu</text>
+    <line x1="0" y1="78" x2="270" y2="78" stroke="#64748b"/>
+    <text x="10" y="46">- service: MonitoringService</text>
+    <text x="10" y="62">- repository: DeviceRepository</text>
+    <text x="10" y="74">- in: InputStream / - out: PrintStream</text>
+    <text x="10" y="100">+ ConsoleMenu(service, repository)</text>
+    <text x="10" y="117">+ start(): void</text>
+  </g>
+
+  <!-- DeviceRepository -->
+  <g transform="translate(760,295)">
+    <rect width="290" height="110" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="290" height="28" rx="4" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="145" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">DeviceRepository</text>
+    <line x1="0" y1="54" x2="290" y2="54" stroke="#64748b"/>
+    <text x="10" y="46">- filePath: Path</text>
+    <text x="10" y="75">+ saveDevices(List&lt;MonitoredDevice&gt;): void</text>
+    <text x="10" y="95">+ loadDevices(): List&lt;MonitoredDevice&gt;</text>
+  </g>
+
+  <!-- InputValidator & InvalidDeviceConfigException -->
+  <g transform="translate(570,480)">
+    <rect width="235" height="120" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="235" height="28" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="117" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">InputValidator</text>
+    <text x="10" y="50">+ validateName(String): void</text>
+    <text x="10" y="68">+ validateIpAddress(String): void</text>
+    <text x="10" y="86">+ validatePort(int): void</text>
+    <text x="10" y="104">+ validateEndpoint(String): void</text>
+  </g>
+
+  <g transform="translate(835,495)">
+    <rect width="220" height="85" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect width="220" height="28" rx="4" fill="#fee2e2" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="110" y="19" text-anchor="middle" font-weight="bold" fill="#0f172a">InvalidDeviceConfigException</text>
+    <text x="10" y="52">+ InvalidDeviceConfigException(msg)</text>
+    <text x="10" y="70">+ InvalidDeviceConfigException(msg, c)</text>
+  </g>
+
+  <!-- Relationships -->
+  <!-- MonitoredDevice -> Status -->
+  <line x1="100" y1="260" x2="100" y2="305" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="108" y="290" font-size="11" fill="#334155">1</text>
+
+  <!-- PingDevice / HttpServiceDevice -|> MonitoredDevice -->
+  <path d="M 215 480 L 215 260" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#inherit)"/>
+  <path d="M 350 480 L 350 450 L 250 450 L 250 260" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#inherit)"/>
+
+  <!-- MonitoringService o-- MonitoredDevice -->
+  <line x1="390" y1="120" x2="300" y2="120" stroke="#1e293b" stroke-width="1.5" marker-start="url(#agg)" marker-end="url(#arrow)"/>
+  <text x="368" y="112" font-size="11">1</text>
+  <text x="308" y="112" font-size="11">0..*</text>
+
+  <!-- MonitoringService o-- Observer -->
+  <line x1="675" y1="95" x2="760" y2="95" stroke="#1e293b" stroke-width="1.5" marker-start="url(#agg)" marker-end="url(#arrow)"/>
+  <text x="684" y="88" font-size="11">1</text>
+  <text x="732" y="88" font-size="11">0..*</text>
+
+  <!-- ConsoleAlertObserver ..|> Observer -->
+  <line x1="905" y1="180" x2="905" y2="135" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#inherit)"/>
+
+  <!-- ConsoleMenu -> MonitoringService & DeviceRepository -->
+  <line x1="540" y1="305" x2="540" y2="250" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="546" y="280" font-size="11">1</text>
+  <line x1="675" y1="355" x2="760" y2="355" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="742" y="348" font-size="11">1</text>
+
+  <!-- Dependencies to InputValidator & Exception -->
+  <line x1="610" y1="430" x2="650" y2="480" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+  <line x1="830" y1="405" x2="740" y2="480" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+  <line x1="805" y1="540" x2="835" y2="540" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+  <text x="807" y="532" font-size="10" fill="#475569">throws</text>
+</svg>
