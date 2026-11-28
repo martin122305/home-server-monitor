@@ -6,10 +6,16 @@ import com.monitor.service.MonitoringService;
 import com.monitor.ui.ConsoleMenu;
 
 /**
- * Application entry point wiring persistence, domain service, alert observer,
- * and the interactive console interface.
+ * A program belépési pontja. Itt csak összerakjuk az alkatrészeket, a tényleges munkát más osztályok végzik:
+ *
+ *   MonitoringService   - az üzleti logika (eszközök, ellenőrzés, rendezés)
+ *   ConsoleAlertObserver - a riasztások kiírása
+ *   DeviceRepository     - mentés/betöltés fájlba
+ *   ConsoleMenu          - a felhasználói menü
  */
 public class App {
+
+    // Alapértelmezett mentőfájl. Programindításkor másik útvonal is megadható első paraméterként.
     private static final String DEFAULT_DATA_FILE = "devices.txt";
 
     public static void main(String[] args) {
@@ -18,7 +24,7 @@ public class App {
                 : DEFAULT_DATA_FILE;
 
         MonitoringService service = new MonitoringService();
-        service.addObserver(new ConsoleAlertObserver());
+        service.addObserver(new ConsoleAlertObserver());   // feliratkoztatjuk a riasztót
         DeviceRepository repository = new DeviceRepository(dataFile);
 
         ConsoleMenu menu = new ConsoleMenu(service, repository);

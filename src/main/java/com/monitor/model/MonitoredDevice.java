@@ -3,25 +3,33 @@ package com.monitor.model;
 import java.util.Objects;
 
 /**
- * Abstract base class representing a network-reachable device or service
- * monitored by the application.
+ * Ez az "ősosztály": minden figyelt eszközben közös dolgok vannak itt (azonosító, név, IP, állapot, válaszidő).
+ *
+ * Absztrakt, vagyis önmagában nem hozható létre belőle példány. Mindig egy konkrét típus
+ * (PingDevice vagy HttpServiceDevice) készül, és a checkHealth() metódust mindkettő a saját módján valósítja meg.
+ * Ezt hívják polimorfizmusnak: a program csak "MonitoredDevice"-ként kezeli őket, a futásnál dől el, melyik kód fut le.
+ *
+ * Comparable: ezért lehet a listát Collections.sort-tal rendezni (lásd compareTo).
  */
 public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
-    private final String id;
+
+    // Minden mező private (egységbezárás): kívülről csak a getter/setter metódusokon át érhető el.
+    private final String id;            // final: az azonosító létrehozás után nem változhat
     private String name;
     private String ipAddress;
     private Status status;
-    private long responseTimeMs;
+    private long responseTimeMs;        // -1 = még nincs mért érték
 
+    // A konstruktor ellenőrzi az adatokat, így hibás (üres nevű stb.) eszköz nem jöhet létre.
     protected MonitoredDevice(String id, String name, String ipAddress) {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Device ID cannot be empty");
+            throw new IllegalArgumentException("Az azonosító nem lehet üres");
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Device name cannot be empty");
+            throw new IllegalArgumentException("A név nem lehet üres");
         }
         if (ipAddress == null || ipAddress.isBlank()) {
-            throw new IllegalArgumentException("IP address cannot be empty");
+            throw new IllegalArgumentException("Az IP cím nem lehet üres");
         }
         this.id = id.trim();
         this.name = name.trim();
@@ -31,11 +39,10 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
     }
 
     /**
-     * Performs a health probe on the target device, updating its {@link Status}
-     * and measured response time.
+     * Megvizsgálja az eszközt, és beállítja az állapotát és a válaszidejét.
+     * Az utódosztályok írják meg (abstract = itt nincs törzse).
      *
-     * @return {@code true} if the device is reachable ({@code ONLINE} or {@code WARNING}),
-     *         {@code false} if {@code OFFLINE}
+     * @return true, ha elérhető (ONLINE vagy WARNING), false, ha OFFLINE
      */
     public abstract boolean checkHealth();
 
@@ -49,7 +56,7 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
 
     public void setName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Device name cannot be empty");
+            throw new IllegalArgumentException("A név nem lehet üres");
         }
         this.name = name.trim();
     }
@@ -60,7 +67,7 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
 
     public void setIpAddress(String ipAddress) {
         if (ipAddress == null || ipAddress.isBlank()) {
-            throw new IllegalArgumentException("IP address cannot be empty");
+            throw new IllegalArgumentException("Az IP cím nem lehet üres");
         }
         this.ipAddress = ipAddress.trim();
     }
@@ -69,8 +76,9 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
         return status;
     }
 
+    // protected: csak az utódosztályok (Ping, Http) állíthatják, kívülről senki.
     protected void setStatus(Status status) {
-        this.status = Objects.requireNonNull(status, "Status cannot be null");
+        this.status = Objects.requireNonNull(status, "Az állapot nem lehet null");
     }
 
     public long getResponseTimeMs() {
@@ -82,26 +90,29 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
     }
 
     /**
-     * Orders devices by measured response time ascending; unmeasured or offline devices
-     * ({@code responseTimeMs < 0}) are placed at the end of the sorted list.
+     * Rendezési szabály: a gyorsabb eszköz kerül előre.
+     * Az, akinek nincs mért ideje (-1, pl. OFFLINE), a lista végére kerül,
+     * különben a "-1" lenne a legkisebb szám, és a hibás eszközök állnának legelöl.
      */
     @Override
     public int compareTo(MonitoredDevice other) {
-        boolean thisUnmeasured = this.responseTimeMs < 0;
-        boolean otherUnmeasured = other.responseTimeMs < 0;
-        if (thisUnmeasured && otherUnmeasured) {
-            return this.id.compareTo(other.id);
+        boolean thisHasNoTime = this.responseTimeMs < 0;
+        boolean otherHasNoTime = other.responseTimeMs < 0;
+
+        if (thisHasNoTime && otherHasNoTime) {
+            return this.id.compareTo(other.id);   // mindkettő "idő nélküli": azonosító szerint
         }
-        if (thisUnmeasured) {
-            return 1;
+        if (thisHasNoTime) {
+            return 1;                             // én a végére megyek
         }
-        if (otherUnmeasured) {
-            return -1;
+        if (otherHasNoTime) {
+            return -1;                            // a másik megy a végére
         }
-        int cmp = Long.compare(this.responseTimeMs, other.responseTimeMs);
-        return cmp != 0 ? cmp : this.id.compareTo(other.id);
+        int result = Long.compare(this.responseTimeMs, other.responseTimeMs);
+        return result != 0 ? result : this.id.compareTo(other.id);
     }
 
+    // Két eszköz akkor "ugyanaz", ha az azonosítójuk megegyezik.
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -114,6 +125,7 @@ public abstract class MonitoredDevice implements Comparable<MonitoredDevice> {
         return Objects.hash(id);
     }
 
+    // Így jelenik meg az eszköz a konzolon.
     @Override
     public String toString() {
         String latencyText = responseTimeMs >= 0 ? responseTimeMs + " ms" : "n/a";
