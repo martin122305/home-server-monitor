@@ -1,5 +1,37 @@
+# Maven build output
 target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# Compiled Java & logs
+*.class
+*.log
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# IDE metadata (IntelliJ IDEA, Eclipse, VS Code, NetBeans)
 .idea/
 *.iml
+*.iws
+*.ipr
+out/
 .vscode/
+.project
+.classpath
+.settings/
+nbproject/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Local application runtime data
 devices.txt
+*.bak
